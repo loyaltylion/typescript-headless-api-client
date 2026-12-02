@@ -3516,7 +3516,7 @@ export interface ReferralsClaimRefereeIncentiveRequestBody {
      * @example 203.0.113.42
      */
     ip_address: string;
-    /** @description The user agent of the shopper claiming the incentive, recorded alongside the referral for fraud analysis. Send `null` where the caller genuinely has none, such as a native mobile app */
+    /** @description The user agent of the shopper claiming the incentive. Send `null` where the caller genuinely has none, such as a native mobile app */
     user_agent: string | null;
 }
 export type ReferralShareChannel = "direct" | "facebook" | "twitter" | "email" | "whatsapp" | "instagram" | "device_share";
