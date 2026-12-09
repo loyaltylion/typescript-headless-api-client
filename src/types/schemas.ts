@@ -2981,7 +2981,7 @@ export interface CustomerHistoryActionReceivedReward {
     };
     /** @description The ID of the associated claimed reward for the customer */
     claimed_reward_id: number;
-    /** @description If this reward was received as a result of completing a rule, this will include the ID and kind of the related rule. It will be `null` if the reward some other way, such as from entering a new tier */
+    /** @description If this reward was received as a result of completing a rule, this will include the ID and kind of the related rule. It will be `null` if the reward was received some other way, such as from entering a new tier, or from a rule the Headless API doesn't list */
     rule: {
         /** @description The ID of the rule whose completion resulted in the reward. If this does not match a `rule` in the current Site Configuration, it means the associated rule has been deleted */
         id: number;
