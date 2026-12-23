@@ -31,6 +31,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/headless/2025-06/{site_id}/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customers.findCustomerByPhone"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/headless/2025-06/{site_id}/customers/{merchant_id}/sessions": {
         parameters: {
             query?: never;
@@ -6518,7 +6534,703 @@ export interface components {
             currency: string;
             /** @description `ISO 639-1` code indicating the language used for any text in this response */
             language: string;
-            /** @description The customer matched by `merchant_id`. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+            /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+            customer: components["schemas"]["CustomerEnrolled"] | components["schemas"]["CustomerGuest"] | components["schemas"]["CustomerBlocked"];
+            /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
+            configuration: components["schemas"]["SiteConfiguration"];
+        };
+        /** @example {
+         *       "channel": "web",
+         *       "currency": "usd",
+         *       "language": "en",
+         *       "customer": {
+         *         "state": "enrolled",
+         *         "id": 1,
+         *         "merchant_id": "1001",
+         *         "email": "alice@example.com",
+         *         "phone": "+447700900123",
+         *         "first_name": "Alice",
+         *         "last_name": "Kyako",
+         *         "points_approved": 500,
+         *         "points_pending": 200,
+         *         "points_spent": 500,
+         *         "enrolled_at": "2025-06-01T15:00:00Z",
+         *         "tier_membership": {
+         *           "tier_id": 1,
+         *           "started_at": "2025-06-01T15:00:00Z",
+         *           "expires_at": "2026-06-01T15:00:00Z",
+         *           "progress": {
+         *             "kind": "spend",
+         *             "tier_spend": {
+         *               "now": {
+         *                 "amount": 200,
+         *                 "formatted": "$200"
+         *               },
+         *               "at_expiration": {
+         *                 "amount": 100,
+         *                 "formatted": "$100"
+         *               }
+         *             },
+         *             "valid_until": "2026-06-01T15:00:00Z",
+         *             "upgrade_tier_id": 2,
+         *             "spend_needed_for_renewal": null,
+         *             "spend_needed_for_upgrade": {
+         *               "amount": 800,
+         *               "formatted": "$800"
+         *             },
+         *             "forecasted_tier_id": 1
+         *           }
+         *         },
+         *         "birthday": {
+         *           "day": 22,
+         *           "month": 6
+         *         },
+         *         "next_birthday": "2026-06-22",
+         *         "claimed_rewards": [
+         *           {
+         *             "id": 1,
+         *             "claimed_at": "2025-06-03T00:00:00Z",
+         *             "auto_refund_at": null,
+         *             "reward_id": 1,
+         *             "title": "$5 discount",
+         *             "state": "approved",
+         *             "source": {
+         *               "kind": "points_redemption",
+         *               "points_cost": 500
+         *             },
+         *             "redeemable": {
+         *               "kind": "cart_discount_voucher",
+         *               "applies_to_order_type": "all",
+         *               "recurring_cycle_limit": 1,
+         *               "supports_active_subscriptions": false,
+         *               "code": "LL-XAIA8471",
+         *               "discount_type": "fixed",
+         *               "discount": {
+         *                 "amount": 5,
+         *                 "formatted": "$5"
+         *               },
+         *               "minimum_spend": {
+         *                 "amount": 50,
+         *                 "formatted": "$50"
+         *               },
+         *               "expires_at": "2026-06-03T00:00:00Z",
+         *               "used_at": null,
+         *               "usage_status": "not_used"
+         *             }
+         *           }
+         *         ],
+         *         "available_rules": [
+         *           {
+         *             "id": 1,
+         *             "kind": "pageview",
+         *             "limit": {
+         *               "count": 5,
+         *               "interval": "day"
+         *             },
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "Visit our online store",
+         *               "description": null,
+         *               "result": {
+         *                 "kind": "points",
+         *                 "per_currency_unit": null,
+         *                 "points": 10
+         *               },
+         *               "result_short_text": "10 points"
+         *             },
+         *             "context": {
+         *               "last_completed_at": "2025-06-10T05:08:37.582Z",
+         *               "completion_count": 22,
+         *               "completion_limit": {
+         *                 "state": "limit_not_reached",
+         *                 "interval": "day",
+         *                 "allowed_completions_within_interval": 5,
+         *                 "completion_count_within_interval": 3,
+         *                 "remaining_completions_within_interval": 2
+         *               }
+         *             }
+         *           },
+         *           {
+         *             "id": 2,
+         *             "kind": "join_program",
+         *             "limit": {
+         *               "count": 1,
+         *               "interval": null
+         *             },
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "Join our loyalty program",
+         *               "description": "Sign up and start earning points on every order",
+         *               "result": {
+         *                 "kind": "points",
+         *                 "per_currency_unit": null,
+         *                 "points": 100
+         *               },
+         *               "result_short_text": "100 points"
+         *             },
+         *             "context": {
+         *               "last_completed_at": "2025-06-10T07:44:24.537Z",
+         *               "completion_count": 1,
+         *               "completion_limit": {
+         *                 "state": "limit_reached_forever"
+         *               }
+         *             }
+         *           },
+         *           {
+         *             "id": 3,
+         *             "kind": "purchase",
+         *             "limit": null,
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "Make a purchase",
+         *               "description": "Earn points every time you shop with us",
+         *               "result": {
+         *                 "kind": "points",
+         *                 "per_currency_unit": 1,
+         *                 "points": 5
+         *               },
+         *               "result_short_text": "5 points per $1"
+         *             },
+         *             "context": {
+         *               "last_completed_at": "2025-06-10T05:08:37.582Z",
+         *               "completion_count": 3,
+         *               "completion_limit": {
+         *                 "state": "no_limit"
+         *               }
+         *             }
+         *           },
+         *           {
+         *             "id": 4,
+         *             "kind": "review",
+         *             "limit": null,
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "Leave a review",
+         *               "description": "Tell us what you think of your purchase",
+         *               "result": {
+         *                 "kind": "points",
+         *                 "per_currency_unit": null,
+         *                 "points": 50
+         *               },
+         *               "result_short_text": "50 points",
+         *               "requirements": [
+         *                 {
+         *                   "kind": "text_length",
+         *                   "min_length": 50,
+         *                   "text": "Review must be at least 50 characters"
+         *                 }
+         *               ],
+         *               "modifiers": [
+         *                 {
+         *                   "kind": "includes_photo",
+         *                   "min_count": 1,
+         *                   "bonus": {
+         *                     "kind": "per_count",
+         *                     "points": 10,
+         *                     "max_points": 30
+         *                   },
+         *                   "text": "Include photos for 10 bonus points per photo (up to 30)"
+         *                 },
+         *                 {
+         *                   "kind": "text_length",
+         *                   "min_length": 200,
+         *                   "bonus": {
+         *                     "kind": "fixed",
+         *                     "points": 10
+         *                   },
+         *                   "text": "Write at least 200 characters for 10 bonus points"
+         *                 }
+         *               ]
+         *             },
+         *             "context": {
+         *               "last_completed_at": null,
+         *               "completion_count": 0,
+         *               "completion_limit": {
+         *                 "state": "no_limit"
+         *               }
+         *             }
+         *           }
+         *         ],
+         *         "available_rewards": [
+         *           {
+         *             "id": 1,
+         *             "kind": "cart_discount_voucher",
+         *             "limit": null,
+         *             "properties": {
+         *               "discount_type": "fixed",
+         *               "discount": {
+         *                 "amount": 5,
+         *                 "formatted": "$5"
+         *               },
+         *               "applies_to_order_type": "one_time",
+         *               "recurring_cycle_limit": 1,
+         *               "supports_active_subscriptions": false,
+         *               "minimum_spend": {
+         *                 "amount": 10,
+         *                 "formatted": "$10"
+         *               }
+         *             },
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "$5 discount",
+         *               "description": "Spend your points on $5 off your next order",
+         *               "cost": {
+         *                 "kind": "fixed",
+         *                 "points": 500
+         *               },
+         *               "cost_text": "500 points"
+         *             },
+         *             "context": {
+         *               "can_redeem": {
+         *                 "state": "redeemable"
+         *               },
+         *               "last_claimed_at": "2025-06-03T00:00:00Z",
+         *               "claim_count": 1,
+         *               "claim_limit": {
+         *                 "state": "no_limit"
+         *               }
+         *             }
+         *           },
+         *           {
+         *             "id": 2,
+         *             "kind": "cart_discount_voucher",
+         *             "limit": null,
+         *             "properties": {
+         *               "discount_type": "percentage",
+         *               "discount": {
+         *                 "percentage": 10,
+         *                 "formatted": "10%"
+         *               },
+         *               "applies_to_order_type": "one_time",
+         *               "recurring_cycle_limit": 1,
+         *               "supports_active_subscriptions": false,
+         *               "minimum_spend": {
+         *                 "amount": 50,
+         *                 "formatted": "$50"
+         *               }
+         *             },
+         *             "variant": {
+         *               "tier_id": 1,
+         *               "enabled": true,
+         *               "title": "10% discount",
+         *               "description": null,
+         *               "cost": {
+         *                 "kind": "fixed",
+         *                 "points": 1000
+         *               },
+         *               "cost_text": "1,000 points"
+         *             },
+         *             "context": {
+         *               "can_redeem": {
+         *                 "state": "insufficient_points",
+         *                 "additional_points_required": 500
+         *               },
+         *               "last_claimed_at": null,
+         *               "claim_count": 0,
+         *               "claim_limit": {
+         *                 "state": "no_limit"
+         *               }
+         *             }
+         *           }
+         *         ],
+         *         "history": [
+         *           {
+         *             "kind": "redeemed_points_for_reward",
+         *             "label": "$5 discount",
+         *             "date": "2025-06-03T15:00:00Z",
+         *             "points": -500,
+         *             "points_text": "-500 points",
+         *             "reward": {
+         *               "id": 1,
+         *               "kind": "cart_discount_voucher"
+         *             },
+         *             "claimed_reward_id": 1,
+         *             "state": "approved"
+         *           },
+         *           {
+         *             "kind": "entered_tier",
+         *             "label": "Entered Silver tier",
+         *             "date": "2025-06-02T15:00:00Z",
+         *             "tier": {
+         *               "id": 1,
+         *               "name": "Silver"
+         *             }
+         *           },
+         *           {
+         *             "kind": "earned_points_from_rule",
+         *             "label": "Joined program",
+         *             "date": "2025-06-01T15:00:00Z",
+         *             "points": 500,
+         *             "points_text": "500 points",
+         *             "points_will_approve_at": null,
+         *             "points_will_expire_at": "2026-06-01T00:00:00Z",
+         *             "state": "approved",
+         *             "rule": {
+         *               "id": 1,
+         *               "kind": "join_program"
+         *             }
+         *           }
+         *         ],
+         *         "active_cart_redemptions": [],
+         *         "email_marketing_consent": {
+         *           "state": "subscribed"
+         *         },
+         *         "sms_marketing_consent": {
+         *           "state": "not_subscribed"
+         *         },
+         *         "receipt_upload_url": "https://upload.loyaltylion.com/_/_",
+         *         "loyalty_pass_url": "https://passes.loyaltylion.net/loyalty-pass-install/_/c/_",
+         *         "referral_urls": {
+         *           "email": "https://prz.io/_",
+         *           "direct": "https://prz.io/_",
+         *           "facebook": "https://prz.io/_",
+         *           "twitter": "https://prz.io/_",
+         *           "whatsapp": "https://prz.io/_",
+         *           "instagram": "https://prz.io/_",
+         *           "device_share": "https://prz.io/_"
+         *         }
+         *       },
+         *       "configuration": {
+         *         "channel": "web",
+         *         "currency": "usd",
+         *         "language": "en",
+         *         "program": {
+         *           "name": "Lion Rewards"
+         *         },
+         *         "tier_configuration": {
+         *           "boundary_mode": "spend",
+         *           "tiers": [
+         *             {
+         *               "id": 1,
+         *               "name": "Silver",
+         *               "benefit_ids": [
+         *                 1
+         *               ],
+         *               "hidden": false,
+         *               "kind": "spend",
+         *               "position": 1,
+         *               "lower_bound": {
+         *                 "amount": 0,
+         *                 "formatted": "$0"
+         *               },
+         *               "upper_bound": {
+         *                 "amount": 99.99,
+         *                 "formatted": "$99.99"
+         *               }
+         *             },
+         *             {
+         *               "id": 2,
+         *               "name": "Gold",
+         *               "benefit_ids": [
+         *                 1,
+         *                 2
+         *               ],
+         *               "hidden": false,
+         *               "kind": "spend",
+         *               "position": 2,
+         *               "lower_bound": {
+         *                 "amount": 100,
+         *                 "formatted": "$100"
+         *               },
+         *               "upper_bound": null
+         *             }
+         *           ],
+         *           "tier_benefits": [
+         *             {
+         *               "id": 1,
+         *               "label": "Early access to new products",
+         *               "secret": false,
+         *               "details": null
+         *             },
+         *             {
+         *               "id": 2,
+         *               "label": "Free makeup classes",
+         *               "secret": false,
+         *               "details": {
+         *                 "plaintext": "Email classes@example.com to sign up to a class\n",
+         *                 "html": "<p>Email classes@example.com to sign up to a class</p>"
+         *               }
+         *             }
+         *           ],
+         *           "membership": {
+         *             "mode": "rolling",
+         *             "duration_months": 12
+         *           }
+         *         },
+         *         "referee_incentive": {
+         *           "minimum_spend": {
+         *             "amount": 100,
+         *             "formatted": "$100"
+         *           },
+         *           "incentive_text": "Get a 10% discount on your order with this code when you spend over $100",
+         *           "kind": "cart_discount_voucher",
+         *           "discount_kind": "percentage",
+         *           "discount": {
+         *             "percentage": 10,
+         *             "formatted": "10%"
+         *           }
+         *         },
+         *         "rules": [
+         *           {
+         *             "id": 1,
+         *             "kind": "purchase",
+         *             "variants": [
+         *               {
+         *                 "tier_id": 1,
+         *                 "enabled": true,
+         *                 "title": "Make a purchase",
+         *                 "description": "Earn points every time you shop with us",
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": 1,
+         *                   "points": 5
+         *                 },
+         *                 "result_short_text": "5 points per $1"
+         *               },
+         *               {
+         *                 "tier_id": 2,
+         *                 "enabled": true,
+         *                 "title": "Make a purchase",
+         *                 "description": "Earn points every time you shop with us",
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": 1,
+         *                   "points": 10
+         *                 },
+         *                 "result_short_text": "10 points per $1"
+         *               }
+         *             ],
+         *             "limit": null
+         *           },
+         *           {
+         *             "id": 2,
+         *             "kind": "pageview",
+         *             "variants": [
+         *               {
+         *                 "tier_id": 1,
+         *                 "enabled": true,
+         *                 "title": "Visit our online store",
+         *                 "description": null,
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": null,
+         *                   "points": 100
+         *                 },
+         *                 "result_short_text": "100 points"
+         *               },
+         *               {
+         *                 "tier_id": 2,
+         *                 "enabled": true,
+         *                 "title": "Visit our online store",
+         *                 "description": null,
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": null,
+         *                   "points": 200
+         *                 },
+         *                 "result_short_text": "200 points"
+         *               }
+         *             ],
+         *             "limit": {
+         *               "count": 1,
+         *               "interval": "week"
+         *             }
+         *           },
+         *           {
+         *             "id": 3,
+         *             "kind": "review",
+         *             "variants": [
+         *               {
+         *                 "tier_id": 1,
+         *                 "enabled": true,
+         *                 "title": "Leave a review",
+         *                 "description": "Tell us what you think of your purchase",
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": null,
+         *                   "points": 50
+         *                 },
+         *                 "result_short_text": "50 points",
+         *                 "requirements": [
+         *                   {
+         *                     "kind": "text_length",
+         *                     "min_length": 50,
+         *                     "text": "Review must be at least 50 characters"
+         *                   }
+         *                 ],
+         *                 "modifiers": [
+         *                   {
+         *                     "kind": "includes_photo",
+         *                     "min_count": 1,
+         *                     "bonus": {
+         *                       "kind": "per_count",
+         *                       "points": 10,
+         *                       "max_points": 30
+         *                     },
+         *                     "text": "Include photos for 10 bonus points per photo (up to 30)"
+         *                   },
+         *                   {
+         *                     "kind": "text_length",
+         *                     "min_length": 200,
+         *                     "bonus": {
+         *                       "kind": "fixed",
+         *                       "points": 10
+         *                     },
+         *                     "text": "Write at least 200 characters for 10 bonus points"
+         *                   }
+         *                 ]
+         *               },
+         *               {
+         *                 "tier_id": 2,
+         *                 "enabled": true,
+         *                 "title": "Leave a review",
+         *                 "description": "Tell us what you think of your purchase",
+         *                 "result": {
+         *                   "kind": "points",
+         *                   "per_currency_unit": null,
+         *                   "points": 100
+         *                 },
+         *                 "result_short_text": "100 points",
+         *                 "requirements": [
+         *                   {
+         *                     "kind": "text_length",
+         *                     "min_length": 50,
+         *                     "text": "Review must be at least 50 characters"
+         *                   }
+         *                 ],
+         *                 "modifiers": [
+         *                   {
+         *                     "kind": "includes_photo",
+         *                     "min_count": 1,
+         *                     "bonus": {
+         *                       "kind": "per_count",
+         *                       "points": 20,
+         *                       "max_points": 60
+         *                     },
+         *                     "text": "Include photos for 20 bonus points per photo (up to 60)"
+         *                   },
+         *                   {
+         *                     "kind": "text_length",
+         *                     "min_length": 200,
+         *                     "bonus": {
+         *                       "kind": "fixed",
+         *                       "points": 20
+         *                     },
+         *                     "text": "Write at least 200 characters for 20 bonus points"
+         *                   }
+         *                 ]
+         *               }
+         *             ],
+         *             "limit": null
+         *           }
+         *         ],
+         *         "rewards": [
+         *           {
+         *             "id": 1,
+         *             "kind": "cart_discount_voucher",
+         *             "properties": {
+         *               "discount_type": "fixed",
+         *               "discount": {
+         *                 "amount": 5,
+         *                 "formatted": "$5"
+         *               },
+         *               "applies_to_order_type": "one_time",
+         *               "recurring_cycle_limit": 1,
+         *               "supports_active_subscriptions": false,
+         *               "minimum_spend": {
+         *                 "amount": 10,
+         *                 "formatted": "$10"
+         *               }
+         *             },
+         *             "variants": [
+         *               {
+         *                 "tier_id": 1,
+         *                 "enabled": true,
+         *                 "title": "$5 discount",
+         *                 "description": "Spend your points on $5 off your next order",
+         *                 "cost": {
+         *                   "kind": "fixed",
+         *                   "points": 500
+         *                 },
+         *                 "cost_text": "500 points"
+         *               },
+         *               {
+         *                 "tier_id": 2,
+         *                 "enabled": true,
+         *                 "title": "$5 discount",
+         *                 "description": "Spend your points on $5 off your next order",
+         *                 "cost": {
+         *                   "kind": "fixed",
+         *                   "points": 400
+         *                 },
+         *                 "cost_text": "400 points"
+         *               }
+         *             ],
+         *             "limit": null
+         *           },
+         *           {
+         *             "id": 2,
+         *             "kind": "cart_variable_discount_voucher",
+         *             "properties": {
+         *               "minimum_discount": {
+         *                 "amount": 1,
+         *                 "formatted": "$1"
+         *               },
+         *               "maximum_discount": {
+         *                 "amount": 100,
+         *                 "formatted": "$100"
+         *               },
+         *               "applies_to_order_type": "all",
+         *               "minimum_spend_before_discount": null,
+         *               "minimum_spend_after_discount": null
+         *             },
+         *             "variants": [
+         *               {
+         *                 "tier_id": 1,
+         *                 "enabled": false,
+         *                 "title": "Redeem points at checkout",
+         *                 "description": null,
+         *                 "cost": {
+         *                   "kind": "variable",
+         *                   "unit": "discount_amount",
+         *                   "points_per_unit": 100
+         *                 },
+         *                 "cost_text": "100 points per $1"
+         *               },
+         *               {
+         *                 "tier_id": 2,
+         *                 "enabled": true,
+         *                 "title": "Redeem points at checkout",
+         *                 "description": null,
+         *                 "cost": {
+         *                   "kind": "variable",
+         *                   "unit": "discount_amount",
+         *                   "points_per_unit": 100
+         *                 },
+         *                 "cost_text": "100 points per $1"
+         *               }
+         *             ],
+         *             "limit": null
+         *           }
+         *         ]
+         *       }
+         *     } */
+        CustomersFindCustomerByPhoneResponseBody: {
+            /** @description The sales channel for which this response was generated */
+            channel: components["schemas"]["SupportedChannel"];
+            /**
+             * @description `ISO 4217` code indicating the currency for any financial values in this response
+             * @example usd
+             */
+            currency: string;
+            /** @description `ISO 639-1` code indicating the language used for any text in this response */
+            language: string;
+            /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
             customer: components["schemas"]["CustomerEnrolled"] | components["schemas"]["CustomerGuest"] | components["schemas"]["CustomerBlocked"];
             /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
             configuration: components["schemas"]["SiteConfiguration"];
@@ -6713,7 +7425,7 @@ export interface components {
             currency: string;
             /** @description `ISO 639-1` code indicating the language used for any text in this response */
             language: string;
-            /** @description The customer matched by `merchant_id`. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+            /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
             customer: components["schemas"]["CustomerEnrolled"] | components["schemas"]["CustomerGuest"] | components["schemas"]["CustomerBlocked"];
             /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
             configuration: components["schemas"]["SiteConfiguration"];
@@ -10641,6 +11353,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomersGetCustomerResponseBody"];
+                };
+            };
+            400: components["responses"]["ClientErrorBadRequest"];
+            /** @description 401 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            message: string;
+                            code?: string;
+                            details?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description 403 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            message: string;
+                            code?: string;
+                            details?: {
+                                [key: string]: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description 404 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @enum {string} */
+                            code: "not_found";
+                            message: string;
+                        };
+                    };
+                };
+            };
+            /** @description 429 */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: {
+                            /** @enum {string} */
+                            code: "rate_limited";
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "customers.findCustomerByPhone": {
+        parameters: {
+            query: {
+                /** @description The sales channel from which this request is made. Must be provided as this query parameter, or the `X-LoyaltyLion-Channel` header */
+                channel?: components["schemas"]["SupportedChannel"];
+                /** @description The language to use for the request. If not provided, the site's default language will be used */
+                language?: string;
+                /** @description ISO 3166-1 alpha-2 country code for the customer. Used to filter rewards by country availability. If not provided, the site default is used */
+                country?: string;
+                /** @description The phone number of the customer to find, exactly as LoyaltyLion stores it, in E.164 format. URL-encode the leading `+` as `%2B`, such as `%2B447700900123` */
+                phone: string;
+            };
+            header?: never;
+            path: {
+                /** @description Your LoyaltyLion Site ID */
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomersFindCustomerByPhoneResponseBody"];
                 };
             };
             400: components["responses"]["ClientErrorBadRequest"];

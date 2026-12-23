@@ -3073,6 +3073,21 @@ export interface CustomersEnrollResponseBody {
     /** @description The customer object in its post-enrollment state. If the customer was already enrolled, this represents their existing state */
     customer: CustomerEnrolled;
 }
+export interface CustomersFindCustomerByPhoneResponseBody {
+    /** @description The sales channel for which this response was generated */
+    channel: SupportedChannel;
+    /**
+     * @description `ISO 4217` code indicating the currency for any financial values in this response
+     * @example usd
+     */
+    currency: string;
+    /** @description `ISO 639-1` code indicating the language used for any text in this response */
+    language: string;
+    /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+    customer: CustomerEnrolled | CustomerGuest | CustomerBlocked;
+    /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
+    configuration: SiteConfiguration;
+}
 export interface CustomersGetCustomerResponseBody {
     /** @description The sales channel for which this response was generated */
     channel: SupportedChannel;
@@ -3083,7 +3098,7 @@ export interface CustomersGetCustomerResponseBody {
     currency: string;
     /** @description `ISO 639-1` code indicating the language used for any text in this response */
     language: string;
-    /** @description The customer matched by `merchant_id`. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+    /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
     customer: CustomerEnrolled | CustomerGuest | CustomerBlocked;
     /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
     configuration: SiteConfiguration;
@@ -3127,7 +3142,7 @@ export interface CustomersInitializeSessionResponseBody {
     currency: string;
     /** @description `ISO 639-1` code indicating the language used for any text in this response */
     language: string;
-    /** @description The customer matched by `merchant_id`. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
+    /** @description The customer returned by this request. The customer's `state` property indicates if the customer is a member of the program (`enrolled`), not a member (`guest`), or has been blocked from the program (`blocked`) */
     customer: CustomerEnrolled | CustomerGuest | CustomerBlocked;
     /** @description The complete program configuration. This is the same configuration that is returned by the [Get Configuration](/headless-api/2025-06/configuration/get-configuration) endpoint */
     configuration: SiteConfiguration;
